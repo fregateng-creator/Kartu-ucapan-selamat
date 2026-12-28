@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Tahun Baru 2027 🎆</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Canvas untuk animasi kembang api -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- Overlay gelap -->
+    <div class="overlay"></div>
+
+    <!-- Partikel salju/berkilau -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Kartu Ucapan -->
+    <div class="card-container">
+        <div class="card">
+            <div class="card-image">
+                <img src="background.jpg" alt="New Year Background" class="bg-image">
+                <div class="image-overlay"></div>
+            </div>
+            <div class="card-content">
+                <div class="year-badge">
+                    <span class="year">2027</span>
+                </div>
+                <h1 class="title">Selamat Tahun Baru</h1>
+                <div class="divider">
+                    <span class="star">✦</span>
+                    <span class="star">✦</span>
+                    <span class="star">✦</span>
+                </div>
+                <p class="message">
+                    Semoga tahun baru ini membawa kebahagiaan, kesehatan, 
+                    dan kesuksesan untuk kamu dan keluarga. 
+                    Mari sambut tahun 2027 dengan semangat baru!
+                </p>
+                <div class="name-section">
+                    <p class="from-label">Dengan hangat dari,</p>
+                    <!-- GANTI NAMA DI SINI -->
+                    <h2 class="name">Nama Kamu</h2>
+                </div>
+                <div class="wish-text">
+                    🎆 Happy New Year 2027! 🎆
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol share -->
+    <div class="share-section">
+        <button class="share-btn" onclick="shareCard()">
+            📤 Kirim Kartu Ucapan
+        </button>
+        <button class="copy-btn" onclick="copyLink()">
+            🔗 Salin Link
+        </button>
+    </div>
+
+    <!-- Notifikasi -->
+    <div class="notification" id="notification">
+        Link berhasil disalin! 📋
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
