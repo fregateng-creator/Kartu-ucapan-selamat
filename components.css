@@ -19,7 +19,7 @@
     animation: cardAppear 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ===== DEKORASI ATAS KARTU (TANPA GAMBAR) ===== */
+/* ===== DEKORASI ATAS KARTU ===== */
 .card-image {
     position: relative;
     width: 100%;
@@ -200,6 +200,7 @@
     opacity: 0;
     transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22,1,0.36,1);
     box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5);
+    pointer-events: none;
 }
 .notification.show {
     opacity: 1;
@@ -270,3 +271,71 @@
 }
 .apply-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,215,0,0.5); }
 .apply-btn:active { transform: scale(0.98); }
+
+/* ===== PENTING: Sembunyikan elemen editor-only secara default ===== */
+.editor-only {
+    display: none !important;
+}
+
+/* ===== POPUP COPY MANUAL ===== */
+.copy-popup {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.copy-popup.show {
+    display: flex;
+}
+.copy-popup-content {
+    background: linear-gradient(145deg, #1a1a3e, #2d1b69);
+    border: 2px solid #ffd700;
+    border-radius: 20px;
+    padding: 25px;
+    max-width: 90%;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
+.copy-popup-content h3 {
+    color: #ffd700;
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    font-family: 'Poppins', sans-serif;
+}
+.copy-popup-content p {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+.link-box {
+    background: rgba(10,10,46,0.8);
+    border: 1px solid rgba(255,215,0,0.4);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    word-break: break-all;
+    color: #ffd700;
+    font-size: 0.85rem;
+    font-family: monospace;
+    user-select: all;
+    -webkit-user-select: all;
+    cursor: text;
+}
+.copy-popup-btn {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a1a2e;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    margin-top: 10px;
+}

@@ -65,11 +65,11 @@
                     🎆 Happy New Year 2027! 🎆
                 </div>
 
-                <!-- TOMBOL EDIT (ada id="editBtn") -->
-                <button class="edit-btn anim-in d6" id="editBtn" onclick="toggleEditForm()">✏️ Ubah Nama</button>
+                <!-- TOMBOL EDIT: DEFAULT HIDDEN via CSS class 'editor-only' -->
+                <button class="edit-btn anim-in d6 editor-only" id="editBtn" onclick="toggleEditForm()">✏️ Ubah Nama</button>
 
-                <!-- FORM EDIT (default hidden) -->
-                <div class="edit-form" id="editForm" style="display:none;">
+                <!-- FORM EDIT: DEFAULT HIDDEN via CSS class 'editor-only' -->
+                <div class="edit-form editor-only" id="editForm">
                     <div class="input-group">
                         <label for="inputReceiver">Nama Penerima:</label>
                         <input type="text" id="inputReceiver" placeholder="Contoh: Budi Santoso">
@@ -82,7 +82,7 @@
 
                     <div class="input-group">
                         <label for="linkPreview">Link untuk dibagikan:</label>
-                        <input type="text" id="linkPreview" readonly>
+                        <input type="text" id="linkPreview" readonly onclick="this.select()">
                     </div>
                 </div>
 
@@ -95,7 +95,18 @@
         <button class="copy-btn" onclick="copyLink()">🔗 Salin Link</button>
     </div>
 
+    <!-- NOTIFIKASI -->
     <div class="notification" id="notification">Link berhasil disalin! 📋</div>
+
+    <!-- POPUP COPY MANUAL (muncul kalau auto-copy gagal) -->
+    <div class="copy-popup" id="copyPopup">
+        <div class="copy-popup-content">
+            <h3>📋 Salin Link Ini</h3>
+            <p>Tekan & tahan link di bawah, lalu pilih "Copy"</p>
+            <div class="link-box" id="linkBox"></div>
+            <button class="copy-popup-btn" onclick="closeCopyPopup()">Tutup</button>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

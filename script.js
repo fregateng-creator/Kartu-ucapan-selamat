@@ -135,12 +135,13 @@ function createParticles() {
 createParticles();
 
 // ==========================================================
-//  DETEKSI MODE: EDITOR vs PENERIMA
+//  LOGIKA UTAMA: DETEKSI MODE & MANAJEMEN LINK
 // ==========================================================
-const params = new URLSearchParams(window.location.search);
-const isReceiverMode = params.has('to') || params.has('from');
 
-// Ambil base URL yang valid
+const params = new URLSearchParams(window.location.search);
+const hasNameParams = params.has('to') || params.has('from');
+
+// Fungsi: dapat base URL yang valid
 function getBase() {
     const h = window.location.href;
     if (/github\.io|netlify\.app|vercel\.app/.test(h)) {
@@ -149,7 +150,8 @@ function getBase() {
     return SITE_URL;
 }
 
-let currentShareUrl = getBase();
+// Variabel global untuk link yang akan dishare
+let currentShareUrl = '';
 
 // ===== SAAT HALAMAN DIMUAT =====
 window.addEventListener('DOMContentLoaded', () => {
@@ -160,24 +162,29 @@ window.addEventListener('DOMContentLoaded', () => {
     if (to) document.getElementById('receiverName').innerText = decodeURIComponent(to);
     if (from) document.getElementById('senderName').innerText = decodeURIComponent(from);
 
-    // ISI FORM (hanya untuk editor)
+    // Isi form input
     document.getElementById('inputReceiver').value = to ? decodeURIComponent(to) : '';
     document.getElementById('inputSender').value = from ? decodeURIComponent(from) : '';
 
-    // DETEKSI MODE
-    if (isReceiverMode) {
-        // MODE PENERIMA: sembunyikan tombol edit & form
-        const editBtn = document.getElementById('editBtn');
-        const editForm = document.getElementById('editForm');
-        if (editBtn) editBtn.style.display = 'none';
-        if (editForm) editForm.style.display = 'none';
+    // === DETEKSI MODE ===
+    if (hasNameParams) {
+        // MODE PENERIMA: URL ada ?to= atau ?from=
+        // Tombol edit & form SUDAH tersembunyi via CSS class 'editor-only'
+        // Tidak perlu lakukan apa-apa lagi
         
-        // Link untuk dishare = URL ini sendiri (tanpa form)
+        // Link untuk dishare = URL ini sendiri
         currentShareUrl = window.location.href;
     } else {
-        // MODE EDITOR: tampilkan tombol edit
-        const editBtn = document.getElementById('editBtn');
-        if (editBtn) editBtn.style.display = 'inline-block';
+        // MODE EDITOR: URL bersih (tanpa parameter)
+        // Tampilkan tombol edit & form
+        document.querySelectorAll('.editor-only').forEach(el => {
+            el.style.display = ''; // Hapus inline display:none, biarkan CSS handle
+        });
+        
+        // Tampilkan form edit secara default
+        document.getElementById('editForm').style.display = 'flex';
+        
+        // Build link awal
         refreshLinkPreview();
     }
 });
@@ -206,11 +213,14 @@ function applyNames() {
     const to = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
     const from = document.getElementById('inputSender').value.trim() || 'Nama Kamu';
 
+    // Update tampilan nama
     document.getElementById('receiverName').innerText = to;
     document.getElementById('senderName').innerText = from;
 
+    // Update link
     refreshLinkPreview();
 
+    // Update URL browser (jika di hosting asli)
     try {
         if (/github\.io|netlify\.app|vercel\.app/.test(window.location.href)) {
             const newUrl = buildUrl(to, from);
@@ -219,8 +229,9 @@ function applyNames() {
         }
     } catch (e) {}
 
-    toggleEditForm();
-    showNotification('Nama diperbarui! Tekan "Salin Link".');
+    // Sembunyikan form & tampilkan notifikasi
+    document.getElementById('editForm').style.display = 'none';
+    showNotification('✅ Nama diperbarui! Tekan "Salin Link"');
 }
 
 // ===== SHARE =====
@@ -230,97 +241,75 @@ function shareCard() {
         text: `Kartu ucapan Tahun Baru spesial untuk ${document.getElementById('receiverName').innerText}!`,
         url: currentShareUrl
     };
+    
     if (navigator.share) {
-        navigator.share(shareData).catch(() => copyLink());
+        navigator.share(shareData).catch(() => {
+            // Jika share dibatalkan, coba copy
+            copyLink();
+        });
     } else {
         copyLink();
     }
 }
 
-// ===== COPY LINK (DIPERBAIKI UNTUK HP) =====
+// ===== COPY LINK (METODE PALING RELIABLE UNTUK MOBILE) =====
 function copyLink() {
     const url = currentShareUrl;
     
-    // Metode 1: Modern Clipboard API
+    // Metode 1: Clipboard API (modern, butuh HTTPS + user gesture)
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => {
             showNotification('✅ Link berhasil disalin!');
-        }).catch(() => fallbackCopy(url));
+        }).catch(() => {
+            // Gagal, coba metode 2
+            tryExecCopy(url);
+        });
     } else {
-        fallbackCopy(url);
+        // Clipboard API tidak ada, langsung metode 2
+        tryExecCopy(url);
     }
 }
 
-// Fallback untuk HP yang tidak support clipboard API
-function fallbackCopy(url) {
-    // Buat textarea sementara
+// Metode 2: execCommand dengan textarea
+function tryExecCopy(url) {
     const textarea = document.createElement('textarea');
     textarea.value = url;
     textarea.style.position = 'fixed';
     textarea.style.top = '0';
     textarea.style.left = '0';
     textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
     document.body.appendChild(textarea);
     
-    // Select & copy
     textarea.focus();
     textarea.select();
-    textarea.setSelectionRange(0, 99999); // Untuk mobile
+    textarea.setSelectionRange(0, 99999);
     
+    let success = false;
     try {
-        const success = document.execCommand('copy');
-        if (success) {
-            showNotification('✅ Link berhasil disalin!');
-        } else {
-            showManualCopy(url);
-        }
-    } catch (err) {
-        showManualCopy(url);
-    }
+        success = document.execCommand('copy');
+    } catch (e) {}
     
     document.body.removeChild(textarea);
+    
+    if (success) {
+        showNotification('✅ Link berhasil disalin!');
+    } else {
+        // Semua metode gagal, tampilkan popup manual
+        showCopyPopup(url);
+    }
 }
 
-// Jika semua gagal, tampilkan link untuk di-copy manual
-function showManualCopy(url) {
-    const manualDiv = document.createElement('div');
-    manualDiv.style.cssText = `
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background: rgba(10,10,46,0.95);
-        border: 2px solid #ffd700;
-        border-radius: 16px;
-        padding: 20px;
-        z-index: 9999;
-        max-width: 90%;
-        text-align: center;
-    `;
-    manualDiv.innerHTML = `
-        <p style="color:#ffd700; margin-bottom:15px; font-weight:600;">📋 Salin link ini:</p>
-        <input type="text" value="${url}" readonly style="
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #ffd700;
-            background: rgba(255,255,255,0.1);
-            color: white;
-            font-size: 14px;
-            margin-bottom: 15px;
-        " onclick="this.select()">
-        <br>
-        <button onclick="this.parentElement.remove()" style="
-            padding: 10px 20px;
-            background: #ffd700;
-            color: #1a1a2e;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        ">Tutup</button>
-    `;
-    document.body.appendChild(manualDiv);
+// Metode 3: Popup manual (fallback terakhir)
+function showCopyPopup(url) {
+    const popup = document.getElementById('copyPopup');
+    const linkBox = document.getElementById('linkBox');
+    linkBox.innerText = url;
+    popup.classList.add('show');
+}
+
+function closeCopyPopup() {
+    document.getElementById('copyPopup').classList.remove('show');
 }
 
 function showNotification(msg) {
