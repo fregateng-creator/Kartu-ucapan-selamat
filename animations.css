@@ -1,0 +1,98 @@
+/* ===== PARTIKEL BERKILAU ===== */
+.particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: gold;
+    border-radius: 50%;
+    animation: fall linear infinite;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* ===== KEYFRAMES ===== */
+
+/* Masuk halus (GPU-friendly, pakai translate3d) */
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Kartu muncul (tanpa scale -> hemat blur) */
+@keyframes cardAppear {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 40px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Shimmer teks tahun (background-position = murah) */
+@keyframes shimmer {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Kelip bintang (scale kecil, aman karena star bukan target entrance) */
+@keyframes twinkle {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.25); }
+}
+
+/* Detak nama (scale kecil, aman karena name bukan target entrance) */
+@keyframes namePulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+}
+
+/* Jatuh partikel */
+@keyframes fall {
+    0%   { opacity: 0; transform: translate3d(0, -10px, 0) rotate(0deg); }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(0, 100vh, 0) rotate(720deg); }
+}
+
+/* Form muncul */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translate3d(0, -10px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ===== UTIL: animasi masuk berurutan ===== */
+/* Elemen yang pakai class ini akan fade+slide saat load */
+.anim-in {
+    opacity: 0;
+    animation: fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+/* Delay berurutan (stagger) */
+.d1 { animation-delay: 0.20s; }
+.d2 { animation-delay: 0.40s; }
+.d3 { animation-delay: 0.60s; }
+.d4 { animation-delay: 0.80s; }
+.d5 { animation-delay: 1.00s; }
+.d6 { animation-delay: 1.20s; }
+.d7 { animation-delay: 1.40s; }

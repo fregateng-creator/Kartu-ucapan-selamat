@@ -4,68 +4,107 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Selamat Tahun Baru 2027 🎆</title>
-    <link rel="stylesheet" href="style.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Files (Harus berurutan) -->
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
+
     <!-- Canvas untuk animasi kembang api -->
     <canvas id="fireworksCanvas"></canvas>
 
-    <!-- Overlay gelap -->
+    <!-- Overlay gelap untuk efek depth -->
     <div class="overlay"></div>
 
     <!-- Partikel salju/berkilau -->
     <div class="particles" id="particles"></div>
 
-    <!-- Kartu Ucapan -->
+    <!-- Container Kartu Ucapan -->
     <div class="card-container">
         <div class="card">
+            
+            <!-- Bagian Gambar Atas -->
             <div class="card-image">
-                <img src="background.jpg" alt="New Year Background" class="bg-image">
+                <img src="background.jpg" alt="" class="bg-image" onerror="this.classList.add('error')">
                 <div class="image-overlay"></div>
             </div>
+            
+            <!-- Bagian Konten Kartu -->
             <div class="card-content">
-                <div class="year-badge">
+                
+                <!-- Tahun (Muncul urutan 1) -->
+                <div class="year-badge anim-in d1">
                     <span class="year">2027</span>
                 </div>
-                <h1 class="title">Selamat Tahun Baru</h1>
-                <div class="divider">
+                
+                <!-- Judul (Muncul urutan 2) -->
+                <h1 class="title anim-in d2">Selamat Tahun Baru</h1>
+                
+                <!-- Hiasan Bintang (Muncul urutan 3) -->
+                <div class="divider anim-in d3">
                     <span class="star">✦</span>
                     <span class="star">✦</span>
                     <span class="star">✦</span>
                 </div>
-                <p class="message">
-                    Semoga tahun baru ini membawa kebahagiaan, kesehatan, 
-                    dan kesuksesan untuk kamu dan keluarga. 
-                    Mari sambut tahun 2027 dengan semangat baru!
-                </p>
-                <div class="name-section">
+
+                <!-- Bagian Nama Dinamis & Pesan (Muncul urutan 4) -->
+                <div class="name-section anim-in d4">
+                    <p class="from-label">Kepada Yth,</p>
+                    <h2 class="name" id="receiverName">Teman Spesial</h2>
+                    
+                    <p class="message">
+                        Semoga tahun baru ini membawa kebahagiaan, kesehatan, 
+                        dan kesuksesan untuk kamu dan keluarga. 
+                        Mari sambut tahun 2027 dengan semangat baru!
+                    </p>
+                    
                     <p class="from-label">Dengan hangat dari,</p>
-                    <!-- GANTI NAMA DI SINI -->
-                    <h2 class="name">Nama Kamu</h2>
+                    <h2 class="name" id="senderName">Nama Kamu</h2>
                 </div>
-                <div class="wish-text">
+
+                <!-- Teks Harapan (Muncul urutan 5) -->
+                <div class="wish-text anim-in d5">
                     🎆 Happy New Year 2027! 🎆
                 </div>
+
+                <!-- Tombol untuk Mengubah Nama (Muncul urutan 6) -->
+                <button class="edit-btn anim-in d6" onclick="toggleEditForm()">✏️ Ubah Nama</button>
+
+                <!-- Form Edit Nama -->
+                <div class="edit-form" id="editForm">
+                    <div class="input-group">
+                        <label for="inputReceiver">Nama Penerima:</label>
+                        <input type="text" id="inputReceiver" placeholder="Contoh: Budi Santoso">
+                    </div>
+                    <div class="input-group">
+                        <label for="inputSender">Nama Pengirim:</label>
+                        <input type="text" id="inputSender" placeholder="Contoh: Andi Pratama">
+                    </div>
+                    <button class="apply-btn" onclick="applyNames()">Terapkan & Perbarui Link</button>
+                </div>
+                
             </div>
         </div>
     </div>
 
-    <!-- Tombol share -->
-    <div class="share-section">
-        <button class="share-btn" onclick="shareCard()">
-            📤 Kirim Kartu Ucapan
-        </button>
-        <button class="copy-btn" onclick="copyLink()">
-            🔗 Salin Link
-        </button>
+    <!-- Tombol Share & Copy Link (Muncul urutan 7) -->
+    <div class="share-section anim-in d7">
+        <button class="share-btn" onclick="shareCard()">📤 Kirim Kartu</button>
+        <button class="copy-btn" onclick="copyLink()">🔗 Salin Link</button>
     </div>
 
-    <!-- Notifikasi -->
-    <div class="notification" id="notification">
-        Link berhasil disalin! 📋
-    </div>
+    <!-- Notifikasi Pop-up -->
+    <div class="notification" id="notification">Link berhasil disalin! 📋</div>
 
+    <!-- JavaScript -->
     <script src="script.js"></script>
 </body>
 </html>

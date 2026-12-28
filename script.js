@@ -1,13 +1,8 @@
 // ===== ANIMASI KEMBANG API =====
 const canvas = document.getElementById('fireworksCanvas');
 const ctx = canvas.getContext('2d');
+let width, height, fireworks = [], particles = [], autoLaunch = true;
 
-let width, height;
-let fireworks = [];
-let particles = [];
-let autoLaunch = true;
-
-// Resize canvas
 function resizeCanvas() {
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
@@ -15,138 +10,75 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
-// Kelas Kembang Api
 class Firework {
     constructor(x, y, targetY, color) {
-        this.x = x;
-        this.y = y;
-        this.targetY = targetY;
-        this.color = color;
+        this.x = x; this.y = y; this.targetY = targetY; this.color = color;
         this.speed = 4 + Math.random() * 3;
         this.angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.3;
         this.vx = Math.cos(this.angle) * this.speed;
         this.vy = Math.sin(this.angle) * this.speed;
-        this.trail = [];
-        this.trailLength = 8;
-        this.alive = true;
+        this.trail = []; this.trailLength = 8; this.alive = true;
     }
-
     update() {
         this.trail.push({ x: this.x, y: this.y });
-        if (this.trail.length > this.trailLength) {
-            this.trail.shift();
-        }
-
-        this.x += this.vx;
-        this.y += this.vy;
-        this.vy += 0.02; // gravity
-
-        if (this.y <= this.targetY) {
-            this.alive = false;
-            this.explode();
-        }
+        if (this.trail.length > this.trailLength) this.trail.shift();
+        this.x += this.vx; this.y += this.vy; this.vy += 0.02;
+        if (this.y <= this.targetY) { this.alive = false; this.explode(); }
     }
-
     explode() {
-        const particleCount = 60 + Math.floor(Math.random() * 40);
-        for (let i = 0; i < particleCount; i++) {
-            const angle = (Math.PI * 2 * i) / particleCount;
+        const count = 60 + Math.floor(Math.random() * 40);
+        for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count;
             const speed = 2 + Math.random() * 4;
             particles.push(new Particle(this.x, this.y, this.color, angle, speed));
         }
     }
-
     draw() {
-        // Gambar trail
         for (let i = 0; i < this.trail.length; i++) {
             const alpha = i / this.trail.length;
-            ctx.beginPath();
-            ctx.arc(this.trail[i].x, this.trail[i].y, 2, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 255, 200, ${alpha * 0.5})`;
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(this.trail[i].x, this.trail[i].y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 200, ${alpha * 0.5})`; ctx.fill();
         }
-
-        // Gambar kepala kembang api
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff';
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
     }
 }
 
-// Kelas Partikel (ledakan)
 class Particle {
     constructor(x, y, color, angle, speed) {
-        this.x = x;
-        this.y = y;
-        this.color = color;
-        this.vx = Math.cos(angle) * speed;
-        this.vy = Math.sin(angle) * speed;
-        this.alpha = 1;
-        this.decay = 0.015 + Math.random() * 0.01;
-        this.gravity = 0.05;
-        this.friction = 0.98;
-        this.size = 2 + Math.random() * 2;
-        this.alive = true;
-        this.trail = [];
-        this.trailLength = 5;
+        this.x = x; this.y = y; this.color = color;
+        this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed;
+        this.alpha = 1; this.decay = 0.015 + Math.random() * 0.01;
+        this.gravity = 0.05; this.friction = 0.98;
+        this.size = 2 + Math.random() * 2; this.alive = true; this.trail = []; this.trailLength = 5;
     }
-
     update() {
         this.trail.push({ x: this.x, y: this.y, alpha: this.alpha });
-        if (this.trail.length > this.trailLength) {
-            this.trail.shift();
-        }
-
-        this.vx *= this.friction;
-        this.vy *= this.friction;
-        this.vy += this.gravity;
-        this.x += this.vx;
-        this.y += this.vy;
+        if (this.trail.length > this.trailLength) this.trail.shift();
+        this.vx *= this.friction; this.vy *= this.friction;
+        this.vy += this.gravity; this.x += this.vx; this.y += this.vy;
         this.alpha -= this.decay;
-
-        if (this.alpha <= 0) {
-            this.alive = false;
-        }
+        if (this.alpha <= 0) this.alive = false;
     }
-
     draw() {
-        // Gambar trail partikel
         for (let i = 0; i < this.trail.length; i++) {
             const trailAlpha = (i / this.trail.length) * this.alpha * 0.5;
-            ctx.beginPath();
-            ctx.arc(this.trail[i].x, this.trail[i].y, this.size * 0.5, 0, Math.PI * 2);
-            ctx.fillStyle = this.color.replace('1)', `${trailAlpha})`);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(this.trail[i].x, this.trail[i].y, this.size * 0.5, 0, Math.PI * 2);
+            ctx.fillStyle = this.color.replace('1)', `${trailAlpha})`); ctx.fill();
         }
-
-        // Gambar partikel utama
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = this.color.replace('1)', `${this.alpha})`);
-        ctx.fill();
-
-        // Efek glow
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
-        ctx.fillStyle = this.color.replace('1)', `${this.alpha * 0.2})`);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color.replace('1)', `${this.alpha})`); ctx.fill();
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
+        ctx.fillStyle = this.color.replace('1)', `${this.alpha * 0.2})`); ctx.fill();
     }
 }
 
-// Warna kembang api
 const fireworkColors = [
-    'rgba(255, 215, 0, 1)',   // Gold
-    'rgba(255, 100, 100, 1)',  // Red
-    'rgba(100, 200, 255, 1)',  // Blue
-    'rgba(100, 255, 150, 1)',  // Green
-    'rgba(255, 150, 255, 1)',  // Pink
-    'rgba(255, 255, 255, 1)',  // White
-    'rgba(255, 165, 0, 1)',    // Orange
-    'rgba(180, 100, 255, 1)',  // Purple
+    'rgba(255, 215, 0, 1)', 'rgba(255, 100, 100, 1)', 'rgba(100, 200, 255, 1)',
+    'rgba(100, 255, 150, 1)', 'rgba(255, 150, 255, 1)', 'rgba(255, 255, 255, 1)',
+    'rgba(255, 165, 0, 1)', 'rgba(180, 100, 255, 1)'
 ];
 
-// Launch kembang api
 function launchFirework() {
     const x = Math.random() * width;
     const targetY = 50 + Math.random() * (height * 0.4);
@@ -154,44 +86,21 @@ function launchFirework() {
     fireworks.push(new Firework(x, height, targetY, color));
 }
 
-// Loop animasi
 function animate() {
     ctx.fillStyle = 'rgba(10, 10, 46, 0.15)';
     ctx.fillRect(0, 0, width, height);
-
-    // Update & draw fireworks
     fireworks = fireworks.filter(fw => fw.alive);
-    fireworks.forEach(fw => {
-        fw.update();
-        fw.draw();
-    });
-
-    // Update & draw particles
+    fireworks.forEach(fw => { fw.update(); fw.draw(); });
     particles = particles.filter(p => p.alive);
-    particles.forEach(p => {
-        p.update();
-        p.draw();
-    });
-
-    // Auto launch
-    if (autoLaunch && Math.random() < 0.03) {
-        launchFirework();
-    }
-
-    // Launch multiple at once occasionally
+    particles.forEach(p => { p.update(); p.draw(); });
+    if (autoLaunch && Math.random() < 0.03) launchFirework();
     if (autoLaunch && Math.random() < 0.005) {
-        for (let i = 0; i < 3; i++) {
-            setTimeout(() => launchFirework(), i * 200);
-        }
+        for (let i = 0; i < 3; i++) setTimeout(() => launchFirework(), i * 200);
     }
-
     requestAnimationFrame(animate);
 }
-
-// Mulai animasi
 animate();
 
-// Click untuk launch kembang api
 canvas.addEventListener('click', (e) => {
     for (let i = 0; i < 3; i++) {
         setTimeout(() => {
@@ -212,87 +121,90 @@ function createParticles() {
         particle.style.animationDelay = Math.random() * 5 + 's';
         particle.style.width = (2 + Math.random() * 4) + 'px';
         particle.style.height = particle.style.width;
-        
         const colors = ['#ffd700', '#fff', '#ff6b6b', '#74b9ff', '#a29bfe'];
         particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-        
         container.appendChild(particle);
     }
 }
 createParticles();
 
+// ===== FITUR EDIT NAMA & URL PARAMETER =====
+// 1. Baca nama dari Link (URL) saat halaman dibuka
+window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const to = params.get('to');
+    const from = params.get('from');
+
+    if (to) document.getElementById('receiverName').innerText = decodeURIComponent(to);
+    if (from) document.getElementById('senderName').innerText = decodeURIComponent(from);
+
+    // Isi form dengan nama yang ada di link
+    document.getElementById('inputReceiver').value = to ? decodeURIComponent(to) : '';
+    document.getElementById('inputSender').value = from ? decodeURIComponent(from) : '';
+});
+
+// 2. Tampilkan/Sembunyikan Form Edit
+function toggleEditForm() {
+    const form = document.getElementById('editForm');
+    form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+}
+
+// 3. Terapkan Nama & Perbarui Link
+function applyNames() {
+    const to = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
+    const from = document.getElementById('inputSender').value.trim() || 'Nama Kamu';
+
+    // Update teks di kartu
+    document.getElementById('receiverName').innerText = to;
+    document.getElementById('senderName').innerText = from;
+
+    // Update URL di browser tanpa reload (agar link yang di-copy berisi nama)
+    const baseUrl = window.location.origin + window.location.pathname;
+    const newUrl = `${baseUrl}?to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
+    window.history.pushState({ path: newUrl }, '', newUrl);
+
+    // Sembunyikan form & tampilkan notifikasi
+    toggleEditForm();
+    showNotification('Nama diperbarui! Silakan salin & kirim link.');
+}
+
 // ===== FUNGSI SHARE =====
 function shareCard() {
     const shareData = {
         title: 'Selamat Tahun Baru 2027! 🎆',
-        text: 'Kartu ucapan Tahun Baru spesial untukmu!',
-        url: window.location.href
+        text: `Kartu ucapan Tahun Baru spesial untuk ${document.getElementById('receiverName').innerText}!`,
+        url: window.location.href // URL ini sudah berisi nama karena sudah di-update
     };
 
     if (navigator.share) {
-        navigator.share(shareData)
-            .then(() => console.log('Berhasil dibagikan!'))
-            .catch(err => console.log('Gagal membagikan:', err));
+        navigator.share(shareData).catch(err => console.log('Gagal membagikan:', err));
     } else {
         copyLink();
     }
 }
 
 function copyLink() {
-    const url = window.location.href;
-    navigator.clipboard.writeText(url).then(() => {
-        showNotification();
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        showNotification('Link berhasil disalin! 📋');
     }).catch(() => {
-        // Fallback
         const input = document.createElement('input');
-        input.value = url;
+        input.value = window.location.href;
         document.body.appendChild(input);
         input.select();
         document.execCommand('copy');
         document.body.removeChild(input);
-        showNotification();
+        showNotification('Link berhasil disalin! 📋');
     });
 }
 
-function showNotification() {
+function showNotification(msg) {
     const notif = document.getElementById('notification');
+    notif.innerText = msg;
     notif.classList.add('show');
-    setTimeout(() => {
-        notif.classList.remove('show');
-    }, 3000);
+    setTimeout(() => notif.classList.remove('show'), 3000);
 }
 
-// ===== EFEK SUARA KEMBANG API (opsional) =====
-// Uncomment jika ingin ada suara
-/*
-const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-function playExplosionSound() {
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
-}
-*/
-
-// ===== KONFETI SAAT LOAD =====
-function launchConfetti() {
-    for (let i = 0; i < 10; i++) {
-        setTimeout(() => launchFirework(), i * 300);
-    }
-}
-
-// Launch confetti saat halaman dimuat
+// Launch confetti saat load
 window.addEventListener('load', () => {
-    setTimeout(launchConfetti, 500);
+    for (let i = 0; i < 10; i++) setTimeout(() => launchFirework(), i * 300);
 });

@@ -1,0 +1,254 @@
+/* ===== KARTU UCAPAN ===== */
+.card-container {
+    position: relative;
+    z-index: 10;
+    padding: 20px;
+    width: 100%;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+.card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.10), rgba(255,255,255,0.05));
+    backdrop-filter: blur(12px);          /* diturunkan dari 20px */
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,215,0,0.10);
+    animation: cardAppear 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== GAMBAR KARTU ===== */
+.card-image {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1a1a3e, #2d1b4e, #1a1a3e);
+}
+.bg-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.bg-image.error { display: none; }
+.image-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(to bottom, transparent 0%, rgba(10,10,46,0.85) 100%);
+}
+
+/* ===== KONTEN ===== */
+.card-content {
+    padding: 30px 25px;
+    text-align: center;
+    color: white;
+}
+
+/* ===== TAHUN (entrance di badge, loop shimmer di teks) ===== */
+.year-badge {
+    display: inline-block;
+    margin-bottom: 15px;
+    /* glow infinite DIHAPUS -> pakai drop-shadow static */
+    filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.45));
+}
+.year {
+    font-size: 3.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffd700, #ffed4a, #ffd700, #ffaa00);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s ease infinite;   /* loop murah */
+}
+
+/* ===== JUDUL (entrance saja, shadow static) ===== */
+.title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.8rem;
+    color: #ffd700;
+    margin-bottom: 15px;
+    text-shadow: 0 0 18px rgba(255, 215, 0, 0.45);  /* static, tidak dianimasikan */
+}
+
+/* ===== DIVIDER ===== */
+.divider {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+.star {
+    color: #ffd700;
+    font-size: 1.2rem;
+    animation: twinkle 1.5s ease-in-out infinite;
+}
+.star:nth-child(2) { animation-delay: 0.5s; }
+.star:nth-child(3) { animation-delay: 1s; }
+
+/* ===== PESAN ===== */
+.message {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 25px;
+    font-weight: 300;
+}
+
+/* ===== NAMA SECTION (entrance di sini, loop pulse di .name) ===== */
+.name-section {
+    margin: 25px 0;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.10), rgba(255,215,0,0.05));
+    border-radius: 16px;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+.from-label {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+    font-style: italic;
+}
+.name {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    color: #ffd700;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+    animation: namePulse 2s ease-in-out infinite;  /* loop aman */
+}
+
+/* ===== WISH TEXT (entrance saja; wishBounce infinite DIHAPUS) ===== */
+.wish-text {
+    font-size: 1.1rem;
+    color: #ffd700;
+    margin-top: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+/* ===== SHARE SECTION ===== */
+.share-section {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 20px;
+}
+.share-btn, .copy-btn {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    font-family: 'Poppins', sans-serif;
+}
+.share-btn {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a1a2e;
+    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+}
+.share-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(255,215,0,0.6); }
+.copy-btn {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+.copy-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-3px); }
+
+/* ===== NOTIFIKASI ===== */
+.notification {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translate3d(-50%, 100px, 0);
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a1a2e;
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22,1,0.36,1);
+    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5);
+}
+.notification.show {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+}
+
+/* ===== FORM EDIT NAMA ===== */
+.edit-btn {
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(255,215,0,0.4);
+    color: #ffd700;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+}
+.edit-btn:hover {
+    background: rgba(255,215,0,0.25);
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(255,215,0,0.3);
+}
+.edit-form {
+    display: none;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+    padding: 20px;
+    background: rgba(255,215,0,0.08);
+    border-radius: 16px;
+    border: 1px solid rgba(255,215,0,0.25);
+    animation: fadeIn 0.4s ease;
+}
+.input-group { display: flex; flex-direction: column; text-align: left; gap: 6px; }
+.input-group label { font-size: 0.85rem; color: rgba(255,255,255,0.8); font-weight: 500; margin-left: 5px; }
+.input-group input {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,215,0,0.3);
+    background: rgba(10,10,46,0.6);
+    color: white;
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.input-group input::placeholder { color: rgba(255,255,255,0.4); }
+.input-group input:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 12px rgba(255,215,0,0.25);
+}
+.apply-btn {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a1a2e;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    margin-top: 5px;
+    box-shadow: 0 5px 15px rgba(255,215,0,0.3);
+}
+.apply-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,215,0,0.5); }
+.apply-btn:active { transform: scale(0.98); }
