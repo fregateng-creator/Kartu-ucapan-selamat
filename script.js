@@ -1,9 +1,7 @@
 // ==========================================================
-//  PENTING: GANTI LINK DI BAWAH INI DENGAN LINK GITHUB PAGES
-//  KAMU YANG ASLI. Contoh:
-//  https://budi123.github.io/kartu-tahun-baru/
+//  LINK GITHUB PAGES KAMU (SUDAH DIISI, JANGAN DIGANTI LAGI)
 // ==========================================================
-const SITE_URL = "https://username-kamu.github.io/kartu-tahun-baru/";
+const SITE_URL = "https://fregateng-creator.github.io/Kartu-ucapan-selamat/";
 
 // ===== ANIMASI KEMBANG API =====
 const canvas = document.getElementById('fireworksCanvas');
@@ -141,7 +139,7 @@ createParticles();
 // ==========================================================
 
 // Ambil "base" link yang VALID untuk dibagikan.
-// Kalau halaman dibuka dari hosting asli (github.io / netlify / vercel) -> pakai itu.
+// Kalau dibuka dari hosting asli (github.io) -> pakai itu.
 // Kalau dibuka dari preview editor / file lokal -> PAKSA pakai SITE_URL.
 function getBase() {
     const h = window.location.href;
@@ -151,10 +149,8 @@ function getBase() {
     return SITE_URL;
 }
 
-// Simpan link jadi saat ini (yang akan disalin/di-share)
 let currentShareUrl = getBase();
 
-// Baca nama dari URL saat halaman dibuka
 window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const to = params.get('to');
@@ -199,13 +195,11 @@ function applyNames() {
 
     refreshLinkPreview();
 
-    // Coba update URL browser HANYA kalau same-origin (di hosting asli).
-    // Di preview editor ini akan gagal -> diabaikan, currentShareUrl tetap benar.
     try {
         if (/github\.io|netlify\.app|vercel\.app/.test(window.location.href)) {
             window.history.pushState({ path: currentShareUrl }, '', currentShareUrl);
         }
-    } catch (e) { /* abaikan, link tetap tersimpan di currentShareUrl */ }
+    } catch (e) { /* abaikan, currentShareUrl tetap benar */ }
 
     toggleEditForm();
     showNotification('Link diperbarui! Tekan "Salin Link".');
@@ -254,7 +248,6 @@ function showNotification(msg) {
     showNotification._t = setTimeout(() => notif.classList.remove('show'), 3000);
 }
 
-// Konfeti saat load
 window.addEventListener('load', () => {
     for (let i = 0; i < 10; i++) setTimeout(() => launchFirework(), i * 300);
 });

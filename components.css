@@ -10,7 +10,7 @@
 
 .card {
     background: linear-gradient(145deg, rgba(255,255,255,0.10), rgba(255,255,255,0.05));
-    backdrop-filter: blur(12px);          /* diturunkan dari 20px */
+    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 24px;
     border: 1px solid rgba(255, 215, 0, 0.3);
@@ -19,26 +19,45 @@
     animation: cardAppear 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ===== GAMBAR KARTU ===== */
+/* ===== DEKORASI ATAS KARTU (TANPA GAMBAR) ===== */
 .card-image {
     position: relative;
     width: 100%;
-    height: 200px;
+    height: 180px;
     overflow: hidden;
-    background: linear-gradient(135deg, #1a1a3e, #2d1b4e, #1a1a3e);
+    background: linear-gradient(135deg, #1a1a3e 0%, #2d1b69 50%, #4a1a6b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-.bg-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+
+.deco-emoji {
+    font-size: 5rem;
+    animation: floatEmoji 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.6));
+    user-select: none;
 }
-.bg-image.error { display: none; }
+
+.deco-emoji.small {
+    position: absolute;
+    font-size: 1.8rem;
+    animation: floatEmoji 2.5s ease-in-out infinite;
+}
+
+.deco-emoji.small:nth-child(odd) { animation-delay: 0.5s; }
+.deco-emoji.small:nth-child(even) { animation-delay: 1s; }
+
+@keyframes floatEmoji {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-8px) scale(1.1); }
+}
+
 .image-overlay {
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    background: linear-gradient(to bottom, transparent 0%, rgba(10,10,46,0.85) 100%);
+    background: linear-gradient(to bottom, transparent 0%, rgba(10,10,46,0.9) 100%);
+    pointer-events: none;
 }
 
 /* ===== KONTEN ===== */
@@ -48,11 +67,10 @@
     color: white;
 }
 
-/* ===== TAHUN (entrance di badge, loop shimmer di teks) ===== */
+/* ===== TAHUN ===== */
 .year-badge {
     display: inline-block;
     margin-bottom: 15px;
-    /* glow infinite DIHAPUS -> pakai drop-shadow static */
     filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.45));
 }
 .year {
@@ -63,16 +81,16 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    animation: shimmer 3s ease infinite;   /* loop murah */
+    animation: shimmer 3s ease infinite;
 }
 
-/* ===== JUDUL (entrance saja, shadow static) ===== */
+/* ===== JUDUL ===== */
 .title {
     font-family: 'Great Vibes', cursive;
     font-size: 2.8rem;
     color: #ffd700;
     margin-bottom: 15px;
-    text-shadow: 0 0 18px rgba(255, 215, 0, 0.45);  /* static, tidak dianimasikan */
+    text-shadow: 0 0 18px rgba(255, 215, 0, 0.45);
 }
 
 /* ===== DIVIDER ===== */
@@ -100,7 +118,7 @@
     font-weight: 300;
 }
 
-/* ===== NAMA SECTION (entrance di sini, loop pulse di .name) ===== */
+/* ===== NAMA SECTION ===== */
 .name-section {
     margin: 25px 0;
     padding: 20px;
@@ -119,10 +137,10 @@
     font-size: 2.5rem;
     color: #ffd700;
     text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
-    animation: namePulse 2s ease-in-out infinite;  /* loop aman */
+    animation: namePulse 2s ease-in-out infinite;
 }
 
-/* ===== WISH TEXT (entrance saja; wishBounce infinite DIHAPUS) ===== */
+/* ===== WISH TEXT ===== */
 .wish-text {
     font-size: 1.1rem;
     color: #ffd700;
