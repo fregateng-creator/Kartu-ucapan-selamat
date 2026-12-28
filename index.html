@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Selamat Tahun Baru 2027 🎆</title>
 
+    <!-- ===== OPEN GRAPH (PREVIEW GAMBAR SAAT SHARE - TANPA FILE GAMBAR) ===== -->
+    <meta property="og:title" content="🎆 Selamat Tahun Baru 2027!">
+    <meta property="og:description" content="Kartu ucapan Tahun Baru spesial untukmu. Klik untuk lihat!">
+    <meta property="og:image" content="https://placehold.co/1200x630/1a1a3e/ffd700/png?text=🎆+Selamat+Tahun+Baru+2027!&font=playfair-display">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Kartu Ucapan Tahun Baru 2027">
+    <meta property="og:url" content="https://fregateng-creator.github.io/Kartu-ucapan-selamat/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Kartu Tahun Baru 2027">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="🎆 Selamat Tahun Baru 2027!">
+    <meta name="twitter:description" content="Kartu ucapan Tahun Baru spesial untukmu. Klik untuk lihat!">
+    <meta name="twitter:image" content="https://placehold.co/1200x630/1a1a3e/ffd700/png?text=🎆+Selamat+Tahun+Baru+2027!&font=playfair-display">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -23,7 +40,6 @@
     <div class="card-container">
         <div class="card">
 
-            <!-- DEKORASI ATAS KARTU -->
             <div class="card-image">
                 <div class="deco-emoji">🎆</div>
                 <div class="deco-emoji small" style="top:20%; left:15%;">✨</div>
@@ -65,11 +81,9 @@
                     🎆 Happy New Year 2027! 🎆
                 </div>
 
-                <!-- TOMBOL EDIT: DEFAULT HIDDEN via CSS class 'editor-only' -->
-                <button class="edit-btn anim-in d6 editor-only" id="editBtn" onclick="toggleEditForm()">✏️ Ubah Nama</button>
+                <button class="edit-btn anim-in d6" id="editBtn" onclick="toggleEditForm()">✏️ Ubah Nama</button>
 
-                <!-- FORM EDIT: DEFAULT HIDDEN via CSS class 'editor-only' -->
-                <div class="edit-form editor-only" id="editForm">
+                <div class="edit-form" id="editForm" style="display:none;">
                     <div class="input-group">
                         <label for="inputReceiver">Nama Penerima:</label>
                         <input type="text" id="inputReceiver" placeholder="Contoh: Budi Santoso">
@@ -82,7 +96,7 @@
 
                     <div class="input-group">
                         <label for="linkPreview">Link untuk dibagikan:</label>
-                        <input type="text" id="linkPreview" readonly onclick="this.select()">
+                        <input type="text" id="linkPreview" readonly>
                     </div>
                 </div>
 
@@ -95,18 +109,7 @@
         <button class="copy-btn" onclick="copyLink()">🔗 Salin Link</button>
     </div>
 
-    <!-- NOTIFIKASI -->
     <div class="notification" id="notification">Link berhasil disalin! 📋</div>
-
-    <!-- POPUP COPY MANUAL (muncul kalau auto-copy gagal) -->
-    <div class="copy-popup" id="copyPopup">
-        <div class="copy-popup-content">
-            <h3>📋 Salin Link Ini</h3>
-            <p>Tekan & tahan link di bawah, lalu pilih "Copy"</p>
-            <div class="link-box" id="linkBox"></div>
-            <button class="copy-popup-btn" onclick="closeCopyPopup()">Tutup</button>
-        </div>
-    </div>
 
     <script src="script.js"></script>
 </body>
