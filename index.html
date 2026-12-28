@@ -23,7 +23,7 @@
     <div class="card-container">
         <div class="card">
 
-            <!-- BAGIAN ATAS KARTU: DEKORASI CSS (TANPA GAMBAR) -->
+            <!-- DEKORASI ATAS KARTU -->
             <div class="card-image">
                 <div class="deco-emoji">🎆</div>
                 <div class="deco-emoji small" style="top:20%; left:15%;">✨</div>
@@ -65,9 +65,11 @@
                     🎆 Happy New Year 2027! 🎆
                 </div>
 
-                <button class="edit-btn anim-in d6" onclick="toggleEditForm()">✏️ Ubah Nama</button>
+                <!-- TOMBOL EDIT (ada id="editBtn") -->
+                <button class="edit-btn anim-in d6" id="editBtn" onclick="toggleEditForm()">✏️ Ubah Nama</button>
 
-                <div class="edit-form" id="editForm">
+                <!-- FORM EDIT (default hidden) -->
+                <div class="edit-form" id="editForm" style="display:none;">
                     <div class="input-group">
                         <label for="inputReceiver">Nama Penerima:</label>
                         <input type="text" id="inputReceiver" placeholder="Contoh: Budi Santoso">

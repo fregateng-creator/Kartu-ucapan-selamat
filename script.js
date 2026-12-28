@@ -1,5 +1,5 @@
 // ==========================================================
-//  LINK GITHUB PAGES KAMU (SUDAH DIISI, JANGAN DIGANTI LAGI)
+//  LINK GITHUB PAGES KAMU
 // ==========================================================
 const SITE_URL = "https://fregateng-creator.github.io/Kartu-ucapan-selamat/";
 
@@ -135,12 +135,12 @@ function createParticles() {
 createParticles();
 
 // ==========================================================
-//  LOGIKA LINK & NAMA (YANG DIPERBAIKI)
+//  DETEKSI MODE: EDITOR vs PENERIMA
 // ==========================================================
+const params = new URLSearchParams(window.location.search);
+const isReceiverMode = params.has('to') || params.has('from');
 
-// Ambil "base" link yang VALID untuk dibagikan.
-// Kalau dibuka dari hosting asli (github.io) -> pakai itu.
-// Kalau dibuka dari preview editor / file lokal -> PAKSA pakai SITE_URL.
+// Ambil base URL yang valid
 function getBase() {
     const h = window.location.href;
     if (/github\.io|netlify\.app|vercel\.app/.test(h)) {
@@ -151,24 +151,40 @@ function getBase() {
 
 let currentShareUrl = getBase();
 
+// ===== SAAT HALAMAN DIMUAT =====
 window.addEventListener('DOMContentLoaded', () => {
-    const params = new URLSearchParams(window.location.search);
     const to = params.get('to');
     const from = params.get('from');
 
+    // Tampilkan nama di kartu
     if (to) document.getElementById('receiverName').innerText = decodeURIComponent(to);
     if (from) document.getElementById('senderName').innerText = decodeURIComponent(from);
 
+    // ISI FORM (hanya untuk editor)
     document.getElementById('inputReceiver').value = to ? decodeURIComponent(to) : '';
     document.getElementById('inputSender').value = from ? decodeURIComponent(from) : '';
 
-    refreshLinkPreview();
+    // DETEKSI MODE
+    if (isReceiverMode) {
+        // MODE PENERIMA: sembunyikan tombol edit & form
+        const editBtn = document.getElementById('editBtn');
+        const editForm = document.getElementById('editForm');
+        if (editBtn) editBtn.style.display = 'none';
+        if (editForm) editForm.style.display = 'none';
+        
+        // Link untuk dishare = URL ini sendiri (tanpa form)
+        currentShareUrl = window.location.href;
+    } else {
+        // MODE EDITOR: tampilkan tombol edit
+        const editBtn = document.getElementById('editBtn');
+        if (editBtn) editBtn.style.display = 'inline-block';
+        refreshLinkPreview();
+    }
 });
 
 function buildUrl(to, from) {
     const base = getBase();
-    const sep = base.includes('?') ? '&' : '?';
-    return `${base}${sep}to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
+    return `${base}?to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
 }
 
 function refreshLinkPreview() {
@@ -197,12 +213,14 @@ function applyNames() {
 
     try {
         if (/github\.io|netlify\.app|vercel\.app/.test(window.location.href)) {
-            window.history.pushState({ path: currentShareUrl }, '', currentShareUrl);
+            const newUrl = buildUrl(to, from);
+            window.history.pushState({ path: newUrl }, '', newUrl);
+            currentShareUrl = newUrl;
         }
-    } catch (e) { /* abaikan, currentShareUrl tetap benar */ }
+    } catch (e) {}
 
     toggleEditForm();
-    showNotification('Link diperbarui! Tekan "Salin Link".');
+    showNotification('Nama diperbarui! Tekan "Salin Link".');
 }
 
 // ===== SHARE =====
@@ -219,25 +237,90 @@ function shareCard() {
     }
 }
 
+// ===== COPY LINK (DIPERBAIKI UNTUK HP) =====
 function copyLink() {
     const url = currentShareUrl;
+    
+    // Metode 1: Modern Clipboard API
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => {
-            showNotification('Link GitHub berhasil disalin! 📋');
+            showNotification('✅ Link berhasil disalin!');
         }).catch(() => fallbackCopy(url));
     } else {
         fallbackCopy(url);
     }
 }
 
+// Fallback untuk HP yang tidak support clipboard API
 function fallbackCopy(url) {
-    const input = document.createElement('input');
-    input.value = url;
-    document.body.appendChild(input);
-    input.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(input);
-    showNotification('Link GitHub berhasil disalin! 📋');
+    // Buat textarea sementara
+    const textarea = document.createElement('textarea');
+    textarea.value = url;
+    textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '0';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    
+    // Select & copy
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, 99999); // Untuk mobile
+    
+    try {
+        const success = document.execCommand('copy');
+        if (success) {
+            showNotification('✅ Link berhasil disalin!');
+        } else {
+            showManualCopy(url);
+        }
+    } catch (err) {
+        showManualCopy(url);
+    }
+    
+    document.body.removeChild(textarea);
+}
+
+// Jika semua gagal, tampilkan link untuk di-copy manual
+function showManualCopy(url) {
+    const manualDiv = document.createElement('div');
+    manualDiv.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(10,10,46,0.95);
+        border: 2px solid #ffd700;
+        border-radius: 16px;
+        padding: 20px;
+        z-index: 9999;
+        max-width: 90%;
+        text-align: center;
+    `;
+    manualDiv.innerHTML = `
+        <p style="color:#ffd700; margin-bottom:15px; font-weight:600;">📋 Salin link ini:</p>
+        <input type="text" value="${url}" readonly style="
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ffd700;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 14px;
+            margin-bottom: 15px;
+        " onclick="this.select()">
+        <br>
+        <button onclick="this.parentElement.remove()" style="
+            padding: 10px 20px;
+            background: #ffd700;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        ">Tutup</button>
+    `;
+    document.body.appendChild(manualDiv);
 }
 
 function showNotification(msg) {
@@ -248,6 +331,7 @@ function showNotification(msg) {
     showNotification._t = setTimeout(() => notif.classList.remove('show'), 3000);
 }
 
+// Konfeti saat load
 window.addEventListener('load', () => {
     for (let i = 0; i < 10; i++) setTimeout(() => launchFirework(), i * 300);
 });
