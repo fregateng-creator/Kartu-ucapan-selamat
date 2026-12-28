@@ -1,3 +1,10 @@
+// ==========================================================
+//  PENTING: GANTI LINK DI BAWAH INI DENGAN LINK GITHUB PAGES
+//  KAMU YANG ASLI. Contoh:
+//  https://budi123.github.io/kartu-tahun-baru/
+// ==========================================================
+const SITE_URL = "https://username-kamu.github.io/kartu-tahun-baru/";
+
 // ===== ANIMASI KEMBANG API =====
 const canvas = document.getElementById('fireworksCanvas');
 const ctx = canvas.getContext('2d');
@@ -50,7 +57,8 @@ class Particle {
         this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed;
         this.alpha = 1; this.decay = 0.015 + Math.random() * 0.01;
         this.gravity = 0.05; this.friction = 0.98;
-        this.size = 2 + Math.random() * 2; this.alive = true; this.trail = []; this.trailLength = 5;
+        this.size = 2 + Math.random() * 2; this.alive = true;
+        this.trail = []; this.trailLength = 5;
     }
     update() {
         this.trail.push({ x: this.x, y: this.y, alpha: this.alpha });
@@ -128,8 +136,25 @@ function createParticles() {
 }
 createParticles();
 
-// ===== FITUR EDIT NAMA & URL PARAMETER =====
-// 1. Baca nama dari Link (URL) saat halaman dibuka
+// ==========================================================
+//  LOGIKA LINK & NAMA (YANG DIPERBAIKI)
+// ==========================================================
+
+// Ambil "base" link yang VALID untuk dibagikan.
+// Kalau halaman dibuka dari hosting asli (github.io / netlify / vercel) -> pakai itu.
+// Kalau dibuka dari preview editor / file lokal -> PAKSA pakai SITE_URL.
+function getBase() {
+    const h = window.location.href;
+    if (/github\.io|netlify\.app|vercel\.app/.test(h)) {
+        return window.location.origin + window.location.pathname;
+    }
+    return SITE_URL;
+}
+
+// Simpan link jadi saat ini (yang akan disalin/di-share)
+let currentShareUrl = getBase();
+
+// Baca nama dari URL saat halaman dibuka
 window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const to = params.get('to');
@@ -138,73 +163,98 @@ window.addEventListener('DOMContentLoaded', () => {
     if (to) document.getElementById('receiverName').innerText = decodeURIComponent(to);
     if (from) document.getElementById('senderName').innerText = decodeURIComponent(from);
 
-    // Isi form dengan nama yang ada di link
     document.getElementById('inputReceiver').value = to ? decodeURIComponent(to) : '';
     document.getElementById('inputSender').value = from ? decodeURIComponent(from) : '';
+
+    refreshLinkPreview();
 });
 
-// 2. Tampilkan/Sembunyikan Form Edit
-function toggleEditForm() {
-    const form = document.getElementById('editForm');
-    form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+function buildUrl(to, from) {
+    const base = getBase();
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
 }
 
-// 3. Terapkan Nama & Perbarui Link
+function refreshLinkPreview() {
+    const to = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
+    const from = document.getElementById('inputSender').value.trim() || 'Nama Kamu';
+    currentShareUrl = buildUrl(to, from);
+    const lp = document.getElementById('linkPreview');
+    if (lp) lp.value = currentShareUrl;
+}
+
+function toggleEditForm() {
+    const form = document.getElementById('editForm');
+    const show = form.style.display === 'none' || form.style.display === '';
+    form.style.display = show ? 'flex' : 'none';
+    if (show) refreshLinkPreview();
+}
+
 function applyNames() {
     const to = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
     const from = document.getElementById('inputSender').value.trim() || 'Nama Kamu';
 
-    // Update teks di kartu
     document.getElementById('receiverName').innerText = to;
     document.getElementById('senderName').innerText = from;
 
-    // Update URL di browser tanpa reload (agar link yang di-copy berisi nama)
-    const baseUrl = window.location.origin + window.location.pathname;
-    const newUrl = `${baseUrl}?to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
-    window.history.pushState({ path: newUrl }, '', newUrl);
+    refreshLinkPreview();
 
-    // Sembunyikan form & tampilkan notifikasi
+    // Coba update URL browser HANYA kalau same-origin (di hosting asli).
+    // Di preview editor ini akan gagal -> diabaikan, currentShareUrl tetap benar.
+    try {
+        if (/github\.io|netlify\.app|vercel\.app/.test(window.location.href)) {
+            window.history.pushState({ path: currentShareUrl }, '', currentShareUrl);
+        }
+    } catch (e) { /* abaikan, link tetap tersimpan di currentShareUrl */ }
+
     toggleEditForm();
-    showNotification('Nama diperbarui! Silakan salin & kirim link.');
+    showNotification('Link diperbarui! Tekan "Salin Link".');
 }
 
-// ===== FUNGSI SHARE =====
+// ===== SHARE =====
 function shareCard() {
     const shareData = {
         title: 'Selamat Tahun Baru 2027! 🎆',
         text: `Kartu ucapan Tahun Baru spesial untuk ${document.getElementById('receiverName').innerText}!`,
-        url: window.location.href // URL ini sudah berisi nama karena sudah di-update
+        url: currentShareUrl
     };
-
     if (navigator.share) {
-        navigator.share(shareData).catch(err => console.log('Gagal membagikan:', err));
+        navigator.share(shareData).catch(() => copyLink());
     } else {
         copyLink();
     }
 }
 
 function copyLink() {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-        showNotification('Link berhasil disalin! 📋');
-    }).catch(() => {
-        const input = document.createElement('input');
-        input.value = window.location.href;
-        document.body.appendChild(input);
-        input.select();
-        document.execCommand('copy');
-        document.body.removeChild(input);
-        showNotification('Link berhasil disalin! 📋');
-    });
+    const url = currentShareUrl;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+            showNotification('Link GitHub berhasil disalin! 📋');
+        }).catch(() => fallbackCopy(url));
+    } else {
+        fallbackCopy(url);
+    }
+}
+
+function fallbackCopy(url) {
+    const input = document.createElement('input');
+    input.value = url;
+    document.body.appendChild(input);
+    input.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(input);
+    showNotification('Link GitHub berhasil disalin! 📋');
 }
 
 function showNotification(msg) {
     const notif = document.getElementById('notification');
     notif.innerText = msg;
     notif.classList.add('show');
-    setTimeout(() => notif.classList.remove('show'), 3000);
+    clearTimeout(showNotification._t);
+    showNotification._t = setTimeout(() => notif.classList.remove('show'), 3000);
 }
 
-// Launch confetti saat load
+// Konfeti saat load
 window.addEventListener('load', () => {
     for (let i = 0; i < 10; i++) setTimeout(() => launchFirework(), i * 300);
 });
