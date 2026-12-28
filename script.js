@@ -135,18 +135,13 @@ function createParticles() {
 createParticles();
 
 // ==========================================================
-//  DETEKSI MODE: EDITOR vs PENERIMA (YANG DIPERBAIKI)
+//  DETEKSI MODE (FAIL-SAFE: tombol default TERSEMBUNYI)
 // ==========================================================
-
-// Baca parameter URL SEKALI di awal
 const urlParams = new URLSearchParams(window.location.search);
 const toParam = urlParams.get('to');
 const fromParam = urlParams.get('from');
+const isReceiverMode = !!(toParam || fromParam); // true = PENERIMA (terkunci)
 
-// Cek apakah ini mode penerima (URL ada ?to= atau ?from=)
-const isReceiverMode = !!(toParam || fromParam);
-
-// Base URL untuk share
 function getBase() {
     const h = window.location.href;
     if (/github\.io|netlify\.app|vercel\.app/.test(h)) {
@@ -157,55 +152,38 @@ function getBase() {
 
 let currentShareUrl = getBase();
 
-// ===== SAAT HALAMAN DIMUAT =====
 window.addEventListener('DOMContentLoaded', () => {
-    // 1. Tampilkan nama di kartu
-    if (toParam) {
-        document.getElementById('receiverName').innerText = decodeURIComponent(toParam);
-    }
-    if (fromParam) {
-        document.getElementById('senderName').innerText = decodeURIComponent(fromParam);
-    }
+    // 1. Render nama ke kartu
+    if (toParam)   document.getElementById('receiverName').innerText = decodeURIComponent(toParam);
+    if (fromParam) document.getElementById('senderName').innerText   = decodeURIComponent(fromParam);
 
-    // 2. ISI FORM (untuk editor)
-    document.getElementById('inputReceiver').value = toParam ? decodeURIComponent(toParam) : '';
-    document.getElementById('inputSender').value = fromParam ? decodeURIComponent(fromParam) : '';
+    // 2. Isi form (hanya relevan untuk editor)
+    document.getElementById('inputReceiver').value = toParam   ? decodeURIComponent(toParam)   : '';
+    document.getElementById('inputSender').value   = fromParam ? decodeURIComponent(fromParam) : '';
 
-    // 3. DETEKSI MODE & ATUR TAMPILAN
-    const editBtn = document.getElementById('editBtn');
+    const editBtn  = document.getElementById('editBtn');
     const editForm = document.getElementById('editForm');
 
     if (isReceiverMode) {
-        // ===== MODE PENERIMA =====
-        // Sembunyikan tombol edit & form
-        if (editBtn) editBtn.style.display = 'none';
-        if (editForm) editForm.style.display = 'none';
-        
-        // Link share = URL ini sendiri (sudah ada nama)
+        // ===== PENERIMA: TERKUNCI. Jangan pernah tampilkan tombol/form. =====
+        if (editBtn)  { editBtn.style.display = 'none';  editBtn.style.animation = 'none'; }
+        if (editForm) { editForm.style.display = 'none'; }
         currentShareUrl = window.location.href;
-        
-        console.log('📬 Mode: PENERIMA (tombol edit disembunyikan)');
     } else {
-        // ===== MODE EDITOR =====
-        // Tampilkan tombol edit, form tersembunyi default
-        if (editBtn) editBtn.style.display = 'inline-block';
+        // ===== EDITOR: BARU di sini tombol DIBUKA (fail-safe). =====
+        if (editBtn)  editBtn.style.display = 'inline-block';
         if (editForm) editForm.style.display = 'none';
-        
-        // Build link preview awal
         refreshLinkPreview();
-        
-        console.log('✏️ Mode: EDITOR (tombol edit ditampilkan)');
     }
 });
 
 function buildUrl(to, from) {
-    const base = getBase();
-    return `${base}?to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
+    return `${getBase()}?to=${encodeURIComponent(to)}&from=${encodeURIComponent(from)}`;
 }
 
 function refreshLinkPreview() {
-    const to = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
-    const from = document.getElementById('inputSender').value.trim() || 'Nama Kamu';
+    const to   = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
+    const from = document.getElementById('inputSender').value.trim()   || 'Nama Kamu';
     currentShareUrl = buildUrl(to, from);
     const lp = document.getElementById('linkPreview');
     if (lp) lp.value = currentShareUrl;
@@ -213,17 +191,17 @@ function refreshLinkPreview() {
 
 function toggleEditForm() {
     const form = document.getElementById('editForm');
-    const isHidden = form.style.display === 'none' || form.style.display === '';
-    form.style.display = isHidden ? 'flex' : 'none';
-    if (isHidden) refreshLinkPreview();
+    const hidden = form.style.display === 'none' || form.style.display === '';
+    form.style.display = hidden ? 'flex' : 'none';
+    if (hidden) refreshLinkPreview();
 }
 
 function applyNames() {
-    const to = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
-    const from = document.getElementById('inputSender').value.trim() || 'Nama Kamu';
+    const to   = document.getElementById('inputReceiver').value.trim() || 'Teman Spesial';
+    const from = document.getElementById('inputSender').value.trim()   || 'Nama Kamu';
 
     document.getElementById('receiverName').innerText = to;
-    document.getElementById('senderName').innerText = from;
+    document.getElementById('senderName').innerText   = from;
 
     refreshLinkPreview();
 
